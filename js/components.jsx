@@ -1,13 +1,5 @@
 /* SANUKI — shared components & hooks */
-const { useState, useEffect, useRef, useCallback } = React;
-
-const NAV_LINKS = [
-  { id: "accueil", label: "Accueil" },
-  { id: "cartes", label: "Cartes" },
-  { id: "actualite", label: "Actualité" },
-  { id: "avis", label: "Avis" },
-  { id: "contact", label: "Contact" },
-];
+const { useState, useEffect } = React;
 
 /* Scroll-position based reveal (IntersectionObserver is unreliable in-frame) */
 function useReveal() {
@@ -31,6 +23,41 @@ function useReveal() {
       window.removeEventListener("resize", check);
     };
   });
+}
+
+function useLanguage() {
+  const [lang, setLang] = useState(window.SANUKI.lang);
+
+  useEffect(() => {
+    const onChange = (event) => setLang(event.detail.lang);
+    window.addEventListener("sanuki:langchange", onChange);
+    return () => window.removeEventListener("sanuki:langchange", onChange);
+  }, []);
+
+  return [lang, window.SANUKI.setLang];
+}
+
+function useSanukiContent() {
+  const [lang] = useLanguage();
+  return window.SANUKI.getContent(lang);
+}
+
+function useReviewColumns() {
+  const getColumns = () => {
+    if (window.innerWidth <= 860) return 1;
+    if (window.innerWidth <= 1080) return 2;
+    return 3;
+  };
+
+  const [columns, setColumns] = useState(getColumns);
+
+  useEffect(() => {
+    const onResize = () => setColumns(getColumns());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  return columns;
 }
 
 /* Scroll spy for active nav link */
@@ -73,9 +100,11 @@ function Brandmark({ size }) {
 }
 
 function Nav() {
+  const S = useSanukiContent();
+  const [lang, setLang] = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const active = useScrollSpy(NAV_LINKS.map((l) => l.id));
+  const active = useScrollSpy(S.ui.nav.map((l) => l.id));
 
   useEffect(() => {
     const h = () => setScrolled(window.scrollY > 40);
@@ -102,7 +131,7 @@ function Nav() {
           <Brandmark />
           <nav>
             <ul className="nav__links">
-              {NAV_LINKS.map((l) => (
+              {S.ui.nav.map((l) => (
                 <li key={l.id}>
                   <a href={"#" + l.id} className={active === l.id ? "active" : ""} onClick={(e) => go(e, l.id)}>
                     {l.label}
@@ -114,8 +143,20 @@ function Nav() {
           <div className="nav__cta">
             <a className="nav__phone" href={"tel:" + I.phoneRaw}>{I.phoneDisplay}</a>
             <a className="btn" href="#contact" onClick={(e) => go(e, "contact")} style={{ padding: "12px 22px" }}>
-              Réserver
+              {S.ui.reserve}
             </a>
+            <div className="langswitch" aria-label="Language switcher">
+              {["fr", "en"].map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  className={"langswitch__btn" + (lang === code ? " active" : "")}
+                  onClick={() => setLang(code)}
+                >
+                  {code.toUpperCase()}
+                </button>
+              ))}
+            </div>
             <button className={"nav__burger" + (open ? " open" : "")} aria-label="Menu" onClick={() => setOpen((o) => !o)}>
               <span></span><span></span><span></span>
             </button>
@@ -125,7 +166,7 @@ function Nav() {
 
       <div className={"mobilemenu" + (open ? " open" : "")}>
         <nav>
-          {NAV_LINKS.map((l, i) => (
+          {S.ui.nav.map((l, i) => (
             <a key={l.id} href={"#" + l.id} onClick={(e) => go(e, l.id)}>
               <span className="num">{String(i + 1).padStart(2, "0")}</span>
               {l.label}
@@ -136,6 +177,18 @@ function Nav() {
           {I.address1}, {I.address2}
           <br />
           <a href={"tel:" + I.phoneRaw}>{I.phoneDisplay}</a>
+          <div className="mobilemenu__lang">
+            {["fr", "en"].map((code) => (
+              <button
+                key={code}
+                type="button"
+                className={"langswitch__btn" + (lang === code ? " active" : "")}
+                onClick={() => setLang(code)}
+              >
+                {code.toUpperCase()}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </React.Fragment>
@@ -143,6 +196,7 @@ function Nav() {
 }
 
 function Footer() {
+  const S = useSanukiContent();
   const I = window.SANUKI.info;
   const go = (e, id) => smoothTo(e, id);
   return (
@@ -152,30 +206,27 @@ function Footer() {
         <div className="footer__top">
           <div className="footer__brand">
             <Brandmark size="30px" />
-            <p>
-              Cuisine japonaise préparée de manière traditionnelle, à partir d'ingrédients choisis avec soin.
-              Un pas vers l'ailleurs, au cœur de Genève.
-            </p>
+            <p>{S.footer.body}</p>
           </div>
           <div className="footer__col">
-            <h4>Navigation</h4>
-            {NAV_LINKS.map((l) => (
+            <h4>{S.ui.legal.navigation}</h4>
+            {S.ui.nav.map((l) => (
               <a key={l.id} href={"#" + l.id} onClick={(e) => go(e, l.id)}>{l.label}</a>
             ))}
           </div>
           <div className="footer__col">
-            <h4>Nous trouver</h4>
+            <h4>{S.ui.legal.findUs}</h4>
             <p>{I.address1}<br />{I.address2}</p>
             <a href={"tel:" + I.phoneRaw}>{I.phoneDisplay}</a>
             <a href={"mailto:" + I.email}>{I.email}</a>
           </div>
         </div>
         <div className="footer__bottom">
-          <span className="footer__copy">SANUKI © 2026 — Tous droits réservés.</span>
+          <span className="footer__copy">{S.ui.legal.copyright}</span>
           <div className="footer__legal">
-            <a href="#contact" onClick={(e) => go(e, "contact")}>Mentions légales</a>
-            <a href="#contact" onClick={(e) => go(e, "contact")}>Politique de confidentialité</a>
-            <a href="#contact" onClick={(e) => go(e, "contact")}>Politique cookies</a>
+            <a href="#contact" onClick={(e) => go(e, "contact")}>{S.ui.legal.mentions}</a>
+            <a href="#contact" onClick={(e) => go(e, "contact")}>{S.ui.legal.privacy}</a>
+            <a href="#contact" onClick={(e) => go(e, "contact")}>{S.ui.legal.cookies}</a>
           </div>
         </div>
       </div>
@@ -183,4 +234,4 @@ function Footer() {
   );
 }
 
-Object.assign(window, { useReveal, useScrollSpy, smoothTo, Brandmark, Nav, Footer, NAV_LINKS });
+Object.assign(window, { useReveal, useScrollSpy, useLanguage, useSanukiContent, useReviewColumns, smoothTo, Brandmark, Nav, Footer });

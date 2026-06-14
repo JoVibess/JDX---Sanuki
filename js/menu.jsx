@@ -1,8 +1,13 @@
 /* SANUKI — Cartes (menu avec onglets) */
 
 function Cartes() {
-  const S = window.SANUKI;
+  const S = useSanukiContent();
   const [active, setActive] = useState(S.menu[0].id);
+  useEffect(() => {
+    if (!S.menu.some((c) => c.id === active)) {
+      setActive(S.menu[0].id);
+    }
+  }, [S.menu, active]);
   const cat = S.menu.find((c) => c.id === active) || S.menu[0];
   const single = cat.items.length <= 5;
 
@@ -11,9 +16,9 @@ function Cartes() {
       <div className="wrap">
         <div className="menu__head">
           <div className="kicker kicker--red kicker--center reveal" style={{ justifyContent: "center" }}>
-            La carte
+            {S.menuSection.kicker}
           </div>
-          <h2 className="display reveal">Nos cartes</h2>
+          <h2 className="display reveal">{S.menuSection.title}</h2>
           <span className="jp-mark reveal">お品書き</span>
         </div>
 

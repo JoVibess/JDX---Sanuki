@@ -71,6 +71,23 @@
 .nav__links a.active::after { transform: scaleX(1); }
 .nav__links a.active { opacity: 1; }
 .nav__cta { display: flex; align-items: center; gap: 18px; }
+.langswitch { display: inline-flex; align-items: center; border: 1.5px solid rgba(214,217,210,0.22); }
+.langswitch__btn {
+  min-width: 48px;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  color: rgba(214,217,210,0.72);
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: background .3s var(--ease), color .3s var(--ease);
+}
+.langswitch__btn:hover { color: #fff; background: rgba(214,217,210,0.08); }
+.langswitch__btn.active { background: rgba(214,217,210,0.18); color: #fff; }
+.mobilemenu__lang { display: none; gap: 10px; margin-top: 18px; }
 .nav__phone {
   font-family: var(--font-label);
   font-size: 13px;
@@ -124,6 +141,7 @@
 }
 .mobilemenu a .num { font-family: var(--font-label); font-weight: 400; font-size: 14px; color: var(--red); letter-spacing: 0.2em; }
 .mobilemenu__foot { margin-top: 48px; font-family: var(--font-label); font-size: 13px; letter-spacing: 0.04em; opacity: 0.7; line-height: 1.9; }
+.mobilemenu__foot a { font-size: 13.5px; letter-spacing: 0.04em; }
 
 /* ---------------- HERO ---------------- */
 .hero {
@@ -478,6 +496,7 @@
 .news__placeholder-note { margin-top: 36px; text-align: center; font-family: var(--font-label); font-size: 12px; letter-spacing: 0.1em; color: var(--muted); }
 
 /* ---------------- AVIS ---------------- */
+.avis .wrap { position: relative; }
 .avis__top { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(40px,6vw,90px); align-items: center; margin-bottom: 56px; }
 .avis__score { }
 .avis__score .num { font-family: var(--font-display); font-weight: 900; font-size: clamp(80px, 12vw, 150px); line-height: 0.84; color: #fff; }
@@ -490,13 +509,36 @@
 .avisbar__fill { position: absolute; left: 0; top: 0; bottom: 0; background: #fff; width: var(--w); transition: width 1.2s var(--ease); }
 .avisbar__val { font-family: var(--font-display); font-weight: 700; font-size: 14px; color: #fff; text-align: right; }
 
+.avis__reviews-head { display: flex; justify-content: flex-end; margin-bottom: 22px; }
+.avis__nav { display: inline-flex; gap: 10px; }
+.avis__arrow {
+  width: 54px;
+  height: 54px;
+  border: 1.5px solid rgba(255,255,255,0.55);
+  background: transparent;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition: background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease), transform .3s var(--ease);
+}
+.avis__arrow:hover { background: #fff; color: var(--red); border-color: #fff; transform: translateY(-2px); }
 .avis__reviews { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.avis__measure {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
 .reviewcard {
   background: var(--sage);
   color: var(--ink);
   padding: 30px 28px;
   display: flex; flex-direction: column;
   border-top: 4px solid var(--plum);
+  min-height: 100%;
 }
 .reviewcard__head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
 .reviewcard__avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--plum); color: var(--sage); display: grid; place-content: center; font-family: var(--font-display); font-weight: 700; font-size: 17px; flex: none; }
@@ -617,7 +659,9 @@
 @media (max-width: 860px) {
   :root { --nav-h: 64px; }
   .nav__links, .nav__phone { display: none; }
+  .nav__cta > .langswitch { display: none; }
   .nav__burger { display: block; }
+  .mobilemenu__lang { display: flex; }
   .about__grid { grid-template-columns: 1fr; }
   .about__media { max-width: 440px; }
   .spec__feature { grid-template-columns: 1fr; }
@@ -633,6 +677,8 @@
   .spec__grid { grid-template-columns: 1fr; }
   .field-row, .field-row-3 { grid-template-columns: 1fr; }
   .avisbar { grid-template-columns: 96px 1fr 36px; }
+  .avis__reviews-head { justify-content: flex-start; }
+  .avis__arrow { width: 48px; height: 48px; }
   .footer__top { grid-template-columns: 1fr; }
   .footer__bottom { flex-direction: column; align-items: flex-start; }
 }
