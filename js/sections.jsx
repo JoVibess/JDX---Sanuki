@@ -34,11 +34,6 @@ function Hero() {
         </div>
       </div>
 
-      <div className="hero__scroll">
-        <span>{S.ui.discover}</span>
-        <span className="bar"></span>
-      </div>
-
       <div className="hero__ticker">
         <div className="ticker__track">
           {S.hero.tickers.concat(S.hero.tickers).map((t, i) => (

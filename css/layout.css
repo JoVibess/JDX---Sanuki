@@ -153,6 +153,7 @@
   display: flex;
   align-items: center;
   padding-top: var(--nav-h);
+  padding-bottom: clamp(88px, 12vw, 132px);
 }
 .hero__kanji {
   position: absolute;
